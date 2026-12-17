@@ -1,25 +1,21 @@
 {
-  "name": "Shonshar Khata - সংসারখাতা",
-  "short_name": "Shonshar Khata",
-  "description": "সংসারের আয়-ব্যয়ের হিসাব রাখার অ্যাপ",
-  "start_url": "/Shonshar-Khata/",
-  "scope": "/Shonshar-Khata/",
+  "id": "./",
+  "name": "সংসারখাতা — সংসারের আয়-ব্যয় হিসাব",
+  "short_name": "সংসারখাতা",
+  "description": "ব্যক্তিগত সংসারের মাসিক আয়-ব্যয়, বাজেট, সঞ্চয় ও দেনা-পাওনা হিসাবের অ্যাপ",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#ffffff",
-  "theme_color": "#0f766e",
+  "background_color": "#f1f5f9",
+  "theme_color": "#114b4f",
+  "categories": ["finance", "productivity"],
   "icons": [
-    {
-      "src": "/Shonshar-Khata/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/Shonshar-Khata/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
