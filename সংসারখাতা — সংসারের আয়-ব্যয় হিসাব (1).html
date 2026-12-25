@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>সংসারখাতা — সংসারের আয়-ব্যয় হিসাব</title>
+
+  <!-- Tablet / Mobile Home Screen App Meta Tags -->
+  <meta name="application-name" content="সংসারখাতা" />
+  <meta name="apple-mobile-web-app-title" content="সংসারখাতা" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#114b4f" />
+  <meta name="description" content="সংসারখাতা — ব্যক্তিগত সংসারের মাসিক আয়-ব্যয়, বাজেট, সঞ্চয় ও দেনা-পাওনা হিসাবের অফলাইন-বান্ধব PWA অ্যাপ" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="msapplication-TileColor" content="#114b4f" />
+
+  <!-- App Icon for Browser & Tablet Home Screen -->
+  <link rel="manifest" href="./manifest.json" />
+  <link id="app-favicon" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link id="apple-icon" rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+    }
+    .header-teal {
+      background-color: #114b4f;
+    }
+    .btn-dark-teal {
+      background-color: #114b4f;
+    }
+    .btn-dark-teal:hover {
+      background-color: #0d3c3f;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Dark-Teal Header Banner (Matching Reference Style) -->
+  <header class="header-teal text-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Left: Circular Logo + Title & Subtitle -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-full bg-white p-0.5 shadow-md shrink-0 overflow-hidden flex items-center justify-center">
+          <img id="header-logo-img" src="data:image/jpeg;base64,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" alt="সংসারখাতা লোগো" class="w-full h-full rounded-full object-cover" />
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight">সংসারখাতা</h1>
+          <p class="text-xs sm:text-sm text-teal-100/90">ব্যক্তিগত সংসারের মাসিক আয়-ব্যয় ও বাজেট ব্যবস্থাপনা</p>
+        </div>
+      </div>
+
+      <!-- Right: Action Pill Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="open-categories-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 border border-white/15 text-white transition">
+          <span>⚙️</span>
+          <span>খাত কাস্টমাইজ</span>
+        </button>
+
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 border border-white/15 text-white transition cursor-pointer">
+          <span>🖼️</span>
+          <span>লোগো পরিবর্তন</span>
+          <input id="change-logo-input" type="file" accept="image/*" class="hidden" />
+        </label>
+
+        <button id="open-backup-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 border border-white/15 text-white transition">
+          <span>⬇️</span>
+          <span>ব্যাকআপ</span>
+        </button>
+
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 border border-white/15 text-white transition cursor-pointer">
+          <span>⬆️</span>
+          <span>রিস্টোর</span>
+          <input id="quick-restore-input" type="file" accept=".json" class="hidden" />
+        </label>
+
+        <button id="header-quick-install-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-sm transition">
+          <span>⬇️</span>
+          <span>অ্যাপ ইনস্টল</span>
+        </button>
+
+        <button id="open-install-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm transition">
+          <span>📲</span>
+          <span>ট্যাবে ইনস্টল গাইড</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Secondary White Navigation Tab Bar -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+        <button data-nav-tab="dashboard" type="button" class="nav-tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold btn-dark-teal text-white shadow-xs whitespace-nowrap transition">
+          ড্যাশবোর্ড
+        </button>
+        <button data-nav-tab="entry" type="button" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap transition">
+          আয়-ব্যয় এন্ট্রি
+        </button>
+        <button data-nav-tab="ledger" type="button" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap transition">
+          সব লেনদেন
+        </button>
+        <button data-nav-tab="categories" type="button" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap transition">
+          খাতভিত্তিক হিসাব
+        </button>
+        <button data-nav-tab="monthly" type="button" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap transition">
+          মাসিক তুলনা
+        </button>
+        <button data-nav-tab="savings" type="button" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap transition">
+          সেভিংস
+        </button>
+        <button data-nav-tab="dena_paona" type="button" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap transition">
+          দেনা-পাওনা
+        </button>
+      </div>
+
+      <!-- Month Selector -->
+      <div class="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200 shrink-0">
+        <button id="prev-month-btn" type="button" aria-label="আগের মাস" class="p-1.5 rounded-md hover:bg-white text-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <input id="month-picker" type="month" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 px-2 py-1 focus:outline-none cursor-pointer" />
+        <button id="next-month-btn" type="button" aria-label="পরের মাস" class="p-1.5 rounded-md hover:bg-white text-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1 space-y-6">
+
+    <!-- Overview Header + Quick Action Buttons -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">মাসিক সারসংক্ষেপ (<span class="selected-month-label"></span>)</h2>
+        <p class="text-xs sm:text-sm text-slate-500">সকল আয়-ব্যয় এক জায়গায় সংরক্ষিত • আয় থেকে ব্যয় বাদে স্বয়ংক্রিয় ব্যালেন্স</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="quick-add-expense-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold btn-dark-teal text-white shadow-xs transition">
+          + নতুন ব্যয় যোগ করুন
+        </button>
+        <button id="quick-add-income-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-xs transition">
+          + নতুন আয় যোগ করুন
+        </button>
+        <button id="header-sample-btn" type="button" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">
+          নমুনা ডেটা
+        </button>
+      </div>
+    </div>
+
+    <!-- 4-Card KPI Row (Matching Reference Layout) -->
+    <section aria-label="মূল হিসাব কার্ড" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Card 1: Total Income -->
+      <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">মোট আয় (জমা)</p>
+        <div id="total-income-display" class="mt-2 text-2xl sm:text-3xl font-bold text-[#114b4f] tabular-nums">৳ ০</div>
+        <p id="income-count-label" class="mt-1.5 text-xs text-slate-500">০টি আয়ের হিসাব</p>
+      </div>
+
+      <!-- Card 2: Total Expense -->
+      <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">মোট ব্যয় (খরচ)</p>
+        <div id="total-expense-display" class="mt-2 text-2xl sm:text-3xl font-bold text-rose-600 tabular-nums">৳ ০</div>
+        <p id="expense-count-label" class="mt-1.5 text-xs text-slate-500">০টি ব্যয়ের হিসাব</p>
+      </div>
+
+      <!-- Card 3: Remaining Balance -->
+      <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">অবশিষ্ট ব্যালেন্স</p>
+        <div id="balance-display" class="mt-2 text-2xl sm:text-3xl font-bold text-emerald-600 tabular-nums">৳ ০</div>
+        <p id="balance-subtitle-label" class="mt-1.5 text-xs text-slate-500">আয় থেকে ব্যয় বাদে বর্তমান জমা</p>
+      </div>
+
+      <!-- Card 4: Expense Ratio -->
+      <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">আয়ের তুলনায় ব্যয়</p>
+        <div id="expense-ratio-label" class="mt-2 text-2xl sm:text-3xl font-bold text-amber-600 tabular-nums">০%</div>
+        <div class="mt-2 w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="expense-progress-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Monthly Net Closing & Carry-Forward Summary Card -->
+    <section aria-label="মাস শেষের নিট হিসাব ও জের" class="bg-white rounded-xl border border-slate-200 shadow-xs p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <span>📅</span>
+            <span>মাস শেষের নিট হিসাব (<span class="selected-month-label"></span>)</span>
+          </h3>
+          <p class="text-xs text-slate-500">আগের মাসের উদ্বৃত্ত বা ঘাটতি স্বয়ংক্রিয়ভাবে এই মাসে যুক্ত হয় এবং মাস শেষের নিট ব্যালেন্স পরের মাসে চলে যায়</p>
+        </div>
+        <span id="closing-status-badge" class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          সমান (৳ ০)
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+          <p class="text-[11px] font-semibold text-slate-500">আগের মাসের জের</p>
+          <div id="cf-opening-display" class="mt-1 text-base sm:text-lg font-bold text-slate-800 tabular-nums">৳ ০</div>
+          <p id="cf-opening-label" class="mt-0.5 text-[11px] text-slate-400">কোনো পূর্বের জের নেই</p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+          <p class="text-[11px] font-semibold text-slate-500">এই মাসের মোট আয়</p>
+          <div id="cf-income-display" class="mt-1 text-base sm:text-lg font-bold text-[#114b4f] tabular-nums">৳ ০</div>
+          <p class="mt-0.5 text-[11px] text-slate-400">+ চলতি জমা</p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+          <p class="text-[11px] font-semibold text-slate-500">এই মাসের মোট ব্যয়</p>
+          <div id="cf-expense-display" class="mt-1 text-base sm:text-lg font-bold text-rose-600 tabular-nums">৳ ০</div>
+          <p class="mt-0.5 text-[11px] text-slate-400">- চলতি খরচ</p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+          <p class="text-[11px] font-semibold text-slate-500">মাসের নিজস্ব নিট</p>
+          <div id="cf-month-net-display" class="mt-1 text-base sm:text-lg font-bold text-slate-800 tabular-nums">৳ ০</div>
+          <p id="cf-month-net-label" class="mt-0.5 text-[11px] text-slate-400">আয় − ব্যয়</p>
+        </div>
+
+        <div id="cf-closing-box" class="col-span-2 lg:col-span-1 p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+          <p class="text-[11px] font-semibold text-emerald-800">নিট ব্যালেন্স (পরের মাসে)</p>
+          <div id="cf-closing-display" class="mt-1 text-base sm:text-lg font-bold text-emerald-700 tabular-nums">৳ ০</div>
+          <p id="cf-next-month-label" class="mt-0.5 text-[11px] font-medium text-emerald-700/90">পরবর্তী মাসে যুক্ত হবে</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="tab-view grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left Card: Category Capacity / Expense Progress Bars -->
+      <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-xs p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-slate-900">খাতভিত্তিক ব্যয়ের অবস্থা</h3>
+          <button id="dash-customize-cat-btn" type="button" class="text-xs font-semibold text-teal-700 hover:underline">খাত কাস্টমাইজ করুন</button>
+        </div>
+        <div id="dashboard-category-bars" class="space-y-3.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Right Card: Recent Transactions + Mini Chart Toggle -->
+      <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-xs p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-slate-900">সাম্প্রতিক লেনদেন</h3>
+          <div class="flex items-center gap-2">
+            <button id="dash-toggle-chart-btn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              চার্ট দেখুন
+            </button>
+            <button id="dash-see-all-btn" type="button" class="text-xs font-semibold text-teal-700 hover:underline">সব দেখুন</button>
+          </div>
+        </div>
+
+        <div id="dashboard-recent-list" class="space-y-2.5 flex-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div id="dashboard-chart-wrap" class="hidden relative h-64 mt-2">
+          <canvas id="expense-chart"></canvas>
+          <div id="chart-empty-msg" class="hidden h-full flex items-center justify-center text-sm text-slate-400 text-center px-4">
+            এই মাসে এখনো কোনো ব্যয় যোগ করা হয়নি।
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-width Card: Where the Balance is Kept (ব্যালেন্সের খাতসমূহ) -->
+      <div class="lg:col-span-12 bg-white rounded-xl border border-slate-200 shadow-xs p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">ব্যালেন্স কোথায় কোথায় আছে (খাতভিত্তিক জমা)</h3>
+            <p class="text-xs text-slate-500">আয়-ব্যয়ের পর আপনার টাকা কোন খাতে কত আছে তার হিসাব</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="open-transfer-modal-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 transition">
+              ⇄ খাত ট্রান্সফার / সমন্বয়
+            </button>
+            <button id="dash-customize-acc-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              ⚙️ ব্যালেন্সের খাত কাস্টমাইজ
+            </button>
+          </div>
+        </div>
+        <div id="dashboard-accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ENTRY FORM (Dedicated Full View) -->
+    <section id="view-entry" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-xs p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-slate-900">নতুন আয় বা ব্যয় যুক্ত করুন</h3>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 font-semibold">এক জায়গায় জমা হবে</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-4">
+          <button id="type-expense-btn" type="button" class="py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-rose-600 text-white shadow-xs">
+            ব্যয় (খরচ)
+          </button>
+          <button id="type-income-btn" type="button" class="py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+            আয় (জমা)
+          </button>
+        </div>
+
+        <form id="entry-form" class="space-y-4">
+          <div>
+            <label for="entry-amount" class="block text-sm font-medium text-slate-700 mb-1">পরিমাণ (টাকা) *</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-lg">৳</span>
+              <input id="entry-amount" type="number" step="0.01" min="0.01" required placeholder="যেমন: 1500" class="w-full pl-9 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-base font-semibold tabular-nums outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="entry-category" class="block text-sm font-medium text-slate-700">খাত নির্বাচন করুন *</label>
+              <button id="quick-customize-cat-btn" type="button" class="text-xs font-semibold text-teal-700 hover:underline">
+                + নতুন খাত যোগ/কাস্টমাইজ
+              </button>
+            </div>
+            <select id="entry-category" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-sm bg-white outline-none"></select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="entry-account" class="block text-sm font-medium text-slate-700">ব্যালেন্সের খাত (কোথায় জমা/খরচ)</label>
+              <button id="entry-customize-acc-btn" type="button" class="text-xs font-semibold text-teal-700 hover:underline">+ খাত কাস্টমাইজ</button>
+            </div>
+            <select id="entry-account" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-sm bg-white outline-none"></select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="entry-date" class="block text-sm font-medium text-slate-700 mb-1">তারিখ *</label>
+              <input id="entry-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-sm outline-none" />
+            </div>
+            <div>
+              <label for="entry-note" class="block text-sm font-medium text-slate-700 mb-1">বিবরণ (ঐচ্ছিক)</label>
+              <input id="entry-note" type="text" maxlength="80" placeholder="যেমন: সাপ্তাহিক বাজার" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-sm outline-none" />
+            </div>
+          </div>
+
+          <button id="submit-entry-btn" type="submit" class="w-full py-3.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-base shadow-xs transition">
+            ব্যয় হিসেবে সেভ করুন
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-xs p-5 sm:p-6">
+        <h3 class="text-base font-bold text-slate-900 mb-3">আজকের ও সাম্প্রতিক এন্ট্রি</h3>
+        <div id="entry-view-recent-list" class="space-y-2.5 max-h-[420px] overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ALL TRANSACTIONS LEDGER -->
+    <section id="view-ledger" class="tab-view hidden bg-white rounded-xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="text-lg font-bold text-slate-900">সব লেনদেন (<span class="selected-month-label"></span>)</h3>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-type" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs sm:text-sm bg-slate-50 text-slate-700 outline-none">
+            <option value="all">সব (আয় ও ব্যয়)</option>
+            <option value="income">শুধু আয়</option>
+            <option value="expense">শুধু ব্যয়</option>
+          </select>
+          <select id="filter-category" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs sm:text-sm bg-slate-50 text-slate-700 outline-none max-w-[180px]">
+            <option value="all">সব খাত</option>
+          </select>
+          <input id="search-entries" type="search" placeholder="বিবরণ বা খাত খুঁজুন..." class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-600 text-xs sm:text-sm outline-none" />
+        </div>
+      </div>
+
+      <div id="ledger-view" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+    </section>
+
+    <!-- VIEW 4: CATEGORY SUMMARY -->
+    <section id="view-categories" class="tab-view hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-emerald-700">আয়ের খাতভিত্তিক হিসাব</h3>
+          <button id="cat-view-manage-inc" type="button" class="text-xs font-semibold text-teal-700 hover:underline">কাস্টমাইজ</button>
+        </div>
+        <div id="income-cat-summary" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-rose-700">ব্যয়ের খাতভিত্তিক হিসাব</h3>
+          <button id="cat-view-manage-exp" type="button" class="text-xs font-semibold text-teal-700 hover:underline">কাস্টমাইজ</button>
+        </div>
+        <div id="expense-cat-summary" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: MONTHLY COMPARISON -->
+    <section id="view-monthly" class="tab-view hidden bg-white rounded-xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">মাসিক আয়-ব্যয়ের তুলনা</h3>
+          <p class="text-xs text-slate-500">যেসব মাসে হিসাব সংরক্ষিত আছে তার সারসংক্ষেপ</p>
+        </div>
+      </div>
+      <div class="relative h-64">
+        <canvas id="monthly-bar-chart"></canvas>
+      </div>
+      <div id="monthly-table-wrap" class="overflow-x-auto"></div>
+    </section>
+
+    <!-- VIEW 6: SAVINGS -->
+    <section id="view-savings" class="tab-view hidden space-y-5">
+      <!-- Savings Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">মোট জমাকৃত সেভিংস (সর্বমোট)</p>
+          <div id="savings-total-display" class="mt-2 text-2xl sm:text-3xl font-bold text-[#114b4f] tabular-nums">৳ ০</div>
+          <p class="mt-1 text-xs text-slate-500">সব মাসের নিট সঞ্চয়</p>
+        </div>
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">এই মাসের সেভিংস (<span class="selected-month-label"></span>)</p>
+          <div id="savings-month-display" class="mt-2 text-2xl sm:text-3xl font-bold text-emerald-600 tabular-nums">৳ ০</div>
+          <p id="savings-month-count" class="mt-1 text-xs text-slate-500">০টি সঞ্চয় লেনদেন</p>
+        </div>
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">সক্রিয় সেভিংস খাত</p>
+          <div id="savings-cat-count" class="mt-2 text-2xl sm:text-3xl font-bold text-amber-600 tabular-nums">০টি</div>
+          <p class="mt-1 text-xs text-slate-500">নিচে খাত অনুযায়ী হিসাব দেখুন</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Add Savings Form -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-xs p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-slate-900">সেভিংস জমা বা উত্তোলন</h3>
+            <button id="savings-customize-cat-btn" type="button" class="text-xs font-semibold text-teal-700 hover:underline">+ খাত কাস্টমাইজ</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-4">
+            <button id="sav-type-deposit-btn" type="button" class="py-2 rounded-lg text-sm font-semibold bg-[#114b4f] text-white shadow-xs transition">
+              জমা রাখুন
+            </button>
+            <button id="sav-type-withdraw-btn" type="button" class="py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              উত্তোলন করুন
+            </button>
+          </div>
+
+          <form id="savings-form" class="space-y-4">
+            <div>
+              <label for="savings-amount" class="block text-sm font-medium text-slate-700 mb-1">পরিমাণ (টাকা) *</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-lg">৳</span>
+                <input id="savings-amount" type="number" step="0.01" min="0.01" required placeholder="যেমন: 5000" class="w-full pl-9 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-base font-semibold tabular-nums outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="savings-category" class="block text-sm font-medium text-slate-700 mb-1">সেভিংসের খাত *</label>
+              <select id="savings-category" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-sm bg-white outline-none"></select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="savings-date" class="block text-sm font-medium text-slate-700 mb-1">তারিখ *</label>
+                <input id="savings-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="savings-note" class="block text-sm font-medium text-slate-700 mb-1">বিবরণ (ঐচ্ছিক)</label>
+                <input id="savings-note" type="text" maxlength="80" placeholder="যেমন: মাসিক ডিপিএস" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-sm outline-none" />
+              </div>
+            </div>
+
+            <button id="submit-savings-btn" type="submit" class="w-full py-3 px-4 rounded-xl btn-dark-teal text-white font-semibold text-base shadow-xs transition">
+              সেভিংসে জমা করুন
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Savings Categories Breakdown + Transactions -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-bold text-slate-900">সেভিংসের খাতসমূহ (খাতভিত্তিক জমা)</h3>
+              <button id="savings-add-cat-inline-btn" type="button" class="text-xs font-semibold text-teal-700 hover:underline">+ নতুন খাত যোগ</button>
+            </div>
+            <div id="savings-categories-grid" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
+            <h3 class="text-base font-bold text-slate-900 mb-3">সেভিংস লেনদেনের ইতিহাস</h3>
+            <div id="savings-history-list" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: DENA-PAONA (Payables & Receivables) -->
+    <section id="view-dena_paona" class="tab-view hidden space-y-5">
+      <!-- Dena-Paona Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">মোট পাওনা (আমি পাব)</p>
+          <div id="dp-total-paona" class="mt-2 text-2xl sm:text-3xl font-bold text-emerald-600 tabular-nums">৳ ০</div>
+          <p id="dp-paona-count" class="mt-1 text-xs text-slate-500">০ জন থেকে পাওনা</p>
+        </div>
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">মোট দেনা (আমার কাছে পাবে)</p>
+          <div id="dp-total-dena" class="mt-2 text-2xl sm:text-3xl font-bold text-rose-600 tabular-nums">৳ ০</div>
+          <p id="dp-dena-count" class="mt-1 text-xs text-slate-500">০ জন আমার কাছে পাবে</p>
+        </div>
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">নিট দেনা-পাওনা</p>
+          <div id="dp-net-display" class="mt-2 text-2xl sm:text-3xl font-bold text-[#114b4f] tabular-nums">৳ ০</div>
+          <p class="mt-1 text-xs text-slate-500">পাওনা থেকে দেনা বাদে অবস্থান</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Add / Edit Dena-Paona Form -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-xs p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="dp-form-title" class="text-lg font-bold text-slate-900">নতুন দেনা বা পাওনা যোগ করুন</h3>
+            <button id="dp-cancel-edit-btn" type="button" class="hidden text-xs font-semibold text-rose-600 hover:underline">বাতিল করুন</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-4">
+            <button id="dp-type-paona-btn" type="button" class="py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-xs transition">
+              পাওনা (আমি পাব)
+            </button>
+            <button id="dp-type-dena-btn" type="button" class="py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              দেনা (কাছে পাবে)
+            </button>
+          </div>
+
+          <form id="dp-form" class="space-y-4">
+            <div>
+              <label for="dp-person" class="block text-sm font-medium text-slate-700 mb-1">ব্যক্তি বা প্রতিষ্ঠানের নাম *</label>
+              <input id="dp-person" type="text" required maxlength="60" placeholder="যেমন: করিম সাহেব / মুদি দোকান" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-sm outline-none" />
+            </div>
+
+            <div>
+              <label for="dp-amount" class="block text-sm font-medium text-slate-700 mb-1">টাকার পরিমাণ *</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-lg">৳</span>
+                <input id="dp-amount" type="number" step="0.01" min="0.01" required placeholder="যেমন: 2000" class="w-full pl-9 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-base font-semibold tabular-nums outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="dp-date" class="block text-sm font-medium text-slate-700 mb-1">তারিখ *</label>
+                <input id="dp-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="dp-note" class="block text-sm font-medium text-slate-700 mb-1">বিবরণ / ফোন (ঐচ্ছিক)</label>
+                <input id="dp-note" type="text" maxlength="80" placeholder="যেমন: আগামী মাসে দিবে" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-sm outline-none" />
+              </div>
+            </div>
+
+            <button id="dp-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base shadow-xs transition">
+              পাওনা হিসেবে সেভ করুন
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Dena-Paona List + Filters & Customize -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">দেনা-পাওনার তালিকা</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="dp-filter-type" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs sm:text-sm bg-slate-50 outline-none">
+                <option value="all">সব (দেনা ও পাওনা)</option>
+                <option value="paona">শুধু পাওনা (আমি পাব)</option>
+                <option value="dena">শুধু দেনা (কাছে পাবে)</option>
+              </select>
+              <select id="dp-filter-status" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs sm:text-sm bg-slate-50 outline-none">
+                <option value="pending">বাকি আছে</option>
+                <option value="settled">পরিশোধিত</option>
+                <option value="all">সব অবস্থা</option>
+              </select>
+            </div>
+          </div>
+
+          <input id="dp-search" type="search" placeholder="নাম বা বিবরণ দিয়ে খুঁজুন..." class="w-full px-3.5 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-600 text-sm outline-none" />
+
+          <div id="dp-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-200">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">সেভ হয়েছে</span>
+    </div>
+  </div>
+
+  <!-- Modal 1: Category Customization -->
+  <div id="categories-modal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">আয় ও ব্যয়ের খাত কাস্টমাইজ</h3>
+          <p class="text-xs text-slate-500">নতুন খাত যোগ করুন, নাম বদলান বা মুছে ফেলুন</p>
+        </div>
+        <button id="close-categories-modal" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-xl">
+          <button id="cat-tab-expense" type="button" class="py-2 rounded-lg text-xs font-semibold bg-white text-rose-600 shadow-xs">ব্যয়ের খাত</button>
+          <button id="cat-tab-income" type="button" class="py-2 rounded-lg text-xs font-semibold text-slate-600">আয়ের খাত</button>
+          <button id="cat-tab-savings" type="button" class="py-2 rounded-lg text-xs font-semibold text-slate-600">সেভিংস খাত</button>
+          <button id="cat-tab-accounts" type="button" class="py-2 rounded-lg text-xs font-semibold text-slate-600">ব্যালেন্স খাত</button>
+        </div>
+
+        <form id="add-category-form" class="flex gap-2">
+          <input id="new-cat-emoji" type="text" maxlength="4" value="📌" class="w-14 text-center px-2 py-2.5 rounded-xl border border-slate-300 text-lg outline-none focus:ring-2 focus:ring-teal-600" title="ইমোজি দিন" />
+          <input id="new-cat-name" type="text" required maxlength="35" placeholder="নতুন খাতের নাম লিখুন..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-600" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl btn-dark-teal text-white text-sm font-semibold transition whitespace-nowrap">
+            + যোগ করুন
+          </button>
+        </form>
+
+        <div id="modal-category-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Data & Backup -->
+  <div id="backup-modal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">তথ্য সংরক্ষণ ও ব্যাকআপ</h3>
+          <p class="text-xs text-slate-500">আপনার সব মাসের হিসাব এই ডিভাইসে সুরক্ষিত আছে</p>
+        </div>
+        <button id="close-backup-modal" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 flex items-center justify-between">
+          <span>মোট সংরক্ষিত লেনদেন:</span>
+          <span id="total-saved-count" class="font-bold text-slate-900">০টি</span>
+        </div>
+
+        <button id="export-csv-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+          <span>📊</span> এক্সেল / CSV ডাউনলোড করুন
+        </button>
+
+        <button id="export-json-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+          <span>💾</span> সম্পূর্ণ ব্যাকআপ (JSON) ডাউনলোড
+        </button>
+
+        <label class="w-full py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>📂</span> ব্যাকআপ ফাইল রিস্টোর (JSON)
+          <input id="import-json-input" type="file" accept=".json" class="hidden" />
+        </label>
+
+        <div class="pt-2 border-t border-slate-100 flex gap-2">
+          <button id="load-sample-btn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-semibold transition">
+            নমুনা ডেটা লোড করুন
+          </button>
+          <button id="clear-all-btn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+            সব ডেটা মুছুন
+          </button>
+        </div>
+        <div id="clear-confirm-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-2">
+          <p class="font-semibold">আপনি কি নিশ্চিত যে সব হিসাব মুছে ফেলতে চান? এটি আর ফেরত আনা যাবে না।</p>
+          <div class="flex gap-2">
+            <button id="confirm-clear-yes" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold">হ্যাঁ, মুছুন</button>
+            <button id="confirm-clear-no" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 font-semibold">না, থাক</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add to Tablet Home Screen Guide -->
+  <div id="install-modal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img id="install-modal-logo" src="data:image/jpeg;base64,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" alt="সংসারখাতা লোগো" class="w-10 h-10 rounded-xl object-cover shadow-xs" />
+          <div>
+            <h3 class="text-base font-bold text-slate-900">ট্যাবের স্ক্রিনে সংসারখাতা যোগ করুন</h3>
+            <p class="text-xs text-slate-500">এক ক্লিকেই সরাসরি ওপেন করতে পারবেন</p>
+          </div>
+        </div>
+        <button id="close-install-modal" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-sm text-slate-700">
+        <button id="native-install-btn" type="button" class="hidden w-full py-3 px-4 rounded-xl btn-dark-teal text-white font-semibold shadow-xs transition">
+          📲 এখনই ট্যাবে ইনস্টল করুন
+        </button>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <p class="font-bold text-slate-900">🤖 Android ট্যাবলেট (Chrome ব্রাউজার):</p>
+          <ol class="list-decimal list-inside space-y-1 text-xs text-slate-600">
+            <li>উপরের ডানদিকের <strong>তিন ডট (⋮)</strong> মেনুতে ট্যাপ করুন।</li>
+            <li><strong>"Add to Home screen"</strong> অথবা <strong>"Install app"</strong> অপশনে ক্লিক করুন।</li>
+            <li><strong>Add</strong> চাপুন — ট্যাবের স্ক্রিনে সংসারখাতা আইকন চলে আসবে!</li>
+          </ol>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <p class="font-bold text-slate-900">🍎 iPad (Safari ব্রাউজার):</p>
+          <ol class="list-decimal list-inside space-y-1 text-xs text-slate-600">
+            <li>উপরের/নিচের <strong>Share আইকনে (⬆️)</strong> ট্যাপ করুন।</li>
+            <li>নিচে স্ক্রল করে <strong>"Add to Home Screen"</strong> সিলেক্ট করুন।</li>
+            <li>উপরে <strong>Add</strong> বাটনে চাপলেই হোম স্ক্রিনে আইকন তৈরি হবে।</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Balance Account Transfer / Adjustment -->
+  <div id="transfer-modal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">ব্যালেন্স খাত ট্রান্সফার / সমন্বয়</h3>
+          <p class="text-xs text-slate-500">এক খাত থেকে অন্য খাতে টাকা সরান বা প্রারম্ভিক জমা দিন</p>
+        </div>
+        <button id="close-transfer-modal" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <form id="transfer-form" class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <button id="tr-mode-transfer" type="button" class="py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#114b4f] shadow-xs">এক খাত → অন্য খাত</button>
+          <button id="tr-mode-adjust" type="button" class="py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600">সরাসরি জমা (+) যোগ</button>
+        </div>
+
+        <div id="tr-from-wrap">
+          <label for="tr-from-acc" class="block text-xs font-semibold text-slate-700 mb-1">কোন খাত থেকে</label>
+          <select id="tr-from-acc" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none"></select>
+        </div>
+
+        <div>
+          <label for="tr-to-acc" class="block text-xs font-semibold text-slate-700 mb-1">কোন খাতে</label>
+          <select id="tr-to-acc" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none"></select>
+        </div>
+
+        <div>
+          <label for="tr-amount" class="block text-xs font-semibold text-slate-700 mb-1">পরিমাণ (টাকা) *</label>
+          <input id="tr-amount" type="number" step="0.01" min="0.01" required placeholder="যেমন: 3000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold outline-none" />
+        </div>
+
+        <div>
+          <label for="tr-note" class="block text-xs font-semibold text-slate-700 mb-1">বিবরণ (ঐচ্ছিক)</label>
+          <input id="tr-note" type="text" maxlength="60" placeholder="যেমন: ব্যাংক থেকে ক্যাশ উত্তোলন" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl btn-dark-teal text-white font-semibold text-sm shadow-xs transition">
+          নিশ্চিত করুন
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Register Service Worker (requires HTTPS or localhost) ---
+      if ('serviceWorker' in navigator && (
+        location.protocol === 'https:' ||
+        location.hostname === 'localhost' ||
+        location.hostname === '127.0.0.1'
+      )) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' })
+            .catch((err) => console.warn('Service Worker registration failed:', err));
+        });
+      }
+
+      // --- Storage Keys & Default State ---
+      const STORAGE_KEY = 'shongshar_budget_v1';
+      const LOGO_STORAGE_KEY = 'shongshar_custom_logo_v1';
+
+      const DEFAULT_CATEGORIES = {
+        income: [
+          { id: 'inc_salary', name: 'বেতন', emoji: '💼' },
+          { id: 'inc_business', name: 'ব্যবসা', emoji: '🏪' },
+          { id: 'inc_rent', name: 'ভাড়া / অন্যান্য আয়', emoji: '🏠' },
+          { id: 'inc_bonus', name: 'বোনাস / উপহার', emoji: '🎁' }
+        ],
+        expense: [
+          { id: 'exp_bazar', name: 'বাজার ও খাবার', emoji: '🥬' },
+          { id: 'exp_rent', name: 'বাড়ি ভাড়া', emoji: '🏡' },
+          { id: 'exp_bills', name: 'বিদ্যুৎ, গ্যাস ও ইন্টারনেট', emoji: '💡' },
+          { id: 'exp_transport', name: 'যাতায়াত', emoji: '🚌' },
+          { id: 'exp_medical', name: 'চিকিৎসা ও ওষুধ', emoji: '💊' },
+          { id: 'exp_edu', name: 'পড়াশোনা', emoji: '📚' },
+          { id: 'exp_shopping', name: 'কাপড় ও কেনাকাটা', emoji: '🛍️' },
+          { id: 'exp_other', name: 'অন্যান্য খরচ', emoji: '📌' }
+        ],
+        savings: [
+          { id: 'sav_dps', name: 'ডিপিএস (DPS)', emoji: '🏦' },
+          { id: 'sav_emergency', name: 'জরুরি তহবিল', emoji: '🛡️' },
+          { id: 'sav_gold', name: 'সঞ্চয়পত্র / স্বর্ণ', emoji: '🪙' },
+          { id: 'sav_future', name: 'ভবিষ্যৎ ও সন্তান তহবিল', emoji: '🎓' },
+          { id: 'sav_other', name: 'অন্যান্য সঞ্চয়', emoji: '💎' }
+        ],
+        accounts: [
+          { id: 'acc_cash', name: 'হাতে নগদ (Cash)', emoji: '💵' },
+          { id: 'acc_bank', name: 'ব্যাংক অ্যাকাউন্ট', emoji: '🏦' },
+          { id: 'acc_bkash', name: 'বিকাশ (bKash)', emoji: '📱' },
+          { id: 'acc_nagad', name: 'নগদ (Nagad)', emoji: '📲' },
+          { id: 'acc_other', name: 'অন্যান্য ওয়ালেট', emoji: '👛' }
+        ]
+      };
+
+      const CHART_COLORS = [
+        '#114b4f', '#f43f5e', '#f59e0b', '#3b82f6',
+        '#8b5cf6', '#ec4899', '#10b981', '#64748b', '#06b6d4', '#84cc16'
+      ];
+
+      const BN_MONTHS = [
+        'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+        'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+      ];
+
+      function toBnDigits(numStr) {
+        const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        return String(numStr).replace(/\d/g, d => bn[d]);
+      }
+
+      function formatTaka(amount) {
+        const rounded = Math.round((Number(amount) || 0) * 100) / 100;
+        const formatted = rounded.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        return '৳' + toBnDigits(formatted);
+      }
+
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getCurrentMonthISO() {
+        return getTodayISO().slice(0, 7);
+      }
+
+      function formatMonthLabel(ym) {
+        if (!ym || !ym.includes('-')) return '';
+        const [y, m] = ym.split('-');
+        const idx = parseInt(m, 10) - 1;
+        return `${BN_MONTHS[idx] || m} ${toBnDigits(y)}`;
+      }
+
+      function formatDateBn(isoDate) {
+        if (!isoDate) return '';
+        const [y, m, d] = isoDate.split('-');
+        const idx = parseInt(m, 10) - 1;
+        return `${toBnDigits(parseInt(d, 10))} ${BN_MONTHS[idx] || m}, ${toBnDigits(y)}`;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.categories && Array.isArray(parsed.entries)) {
+              if (!Array.isArray(parsed.categories.savings)) {
+                parsed.categories.savings = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES.savings));
+              }
+              if (!Array.isArray(parsed.savings)) {
+                parsed.savings = [];
+              }
+              if (!Array.isArray(parsed.categories.accounts)) {
+                parsed.categories.accounts = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES.accounts));
+              }
+              if (!Array.isArray(parsed.accountTransfers)) {
+                parsed.accountTransfers = [];
+              }
+              if (!Array.isArray(parsed.denaPaona)) {
+                parsed.denaPaona = [];
+              }
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return {
+          categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+          entries: [],
+          savings: [],
+          accountTransfers: [],
+          denaPaona: []
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      // Restore custom logo if user uploaded one
+      try {
+        const customLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+        if (customLogo) {
+          document.getElementById('header-logo-img').src = customLogo;
+          document.getElementById('install-modal-logo').src = customLogo;
+          document.getElementById('app-favicon').href = customLogo;
+          document.getElementById('apple-icon').href = customLogo;
+        }
+      } catch (e) {}
+
+      let state = loadState();
+      let selectedMonth = getCurrentMonthISO();
+      let currentFormType = 'expense';
+      let currentModalCatType = 'expense';
+      let activeNavTab = 'dashboard';
+      let showDashChart = false;
+      let expenseChart = null;
+      let monthlyChart = null;
+      let deferredInstallPrompt = null;
+
+      // --- DOM References ---
+      const monthPicker = document.getElementById('month-picker');
+      const totalIncomeEl = document.getElementById('total-income-display');
+      const totalExpenseEl = document.getElementById('total-expense-display');
+      const balanceEl = document.getElementById('balance-display');
+      const incomeCountEl = document.getElementById('income-count-label');
+      const expenseCountEl = document.getElementById('expense-count-label');
+      const expenseRatioEl = document.getElementById('expense-ratio-label');
+      const expenseProgressEl = document.getElementById('expense-progress-bar');
+
+      const dashboardCategoryBars = document.getElementById('dashboard-category-bars');
+      const dashboardRecentList = document.getElementById('dashboard-recent-list');
+      const dashboardChartWrap = document.getElementById('dashboard-chart-wrap');
+      const dashToggleChartBtn = document.getElementById('dash-toggle-chart-btn');
+
+      const typeExpenseBtn = document.getElementById('type-expense-btn');
+      const typeIncomeBtn = document.getElementById('type-income-btn');
+      const entryForm = document.getElementById('entry-form');
+      const entryAmount = document.getElementById('entry-amount');
+      const entryCategory = document.getElementById('entry-category');
+      const entryDate = document.getElementById('entry-date');
+      const entryNote = document.getElementById('entry-note');
+      const submitEntryBtn = document.getElementById('submit-entry-btn');
+      const entryViewRecentList = document.getElementById('entry-view-recent-list');
+
+      const filterType = document.getElementById('filter-type');
+      const filterCategory = document.getElementById('filter-category');
+      const searchEntries = document.getElementById('search-entries');
+      const ledgerView = document.getElementById('ledger-view');
+      const incomeCatSummary = document.getElementById('income-cat-summary');
+      const expenseCatSummary = document.getElementById('expense-cat-summary');
+      const monthlyTableWrap = document.getElementById('monthly-table-wrap');
+
+      const categoriesModal = document.getElementById('categories-modal');
+      let currentSavingsAction = 'deposit';
+      const savTypeDepositBtn = document.getElementById('sav-type-deposit-btn');
+      const savTypeWithdrawBtn = document.getElementById('sav-type-withdraw-btn');
+      const savingsForm = document.getElementById('savings-form');
+      const savingsAmount = document.getElementById('savings-amount');
+      const savingsCategory = document.getElementById('savings-category');
+      const savingsDate = document.getElementById('savings-date');
+      const savingsNote = document.getElementById('savings-note');
+      const submitSavingsBtn = document.getElementById('submit-savings-btn');
+
+      const catTabExpense = document.getElementById('cat-tab-expense');
+      const catTabIncome = document.getElementById('cat-tab-income');
+      const catTabSavings = document.getElementById('cat-tab-savings');
+      const catTabAccounts = document.getElementById('cat-tab-accounts');
+      const entryAccount = document.getElementById('entry-account');
+
+      const transferModal = document.getElementById('transfer-modal');
+      const transferForm = document.getElementById('transfer-form');
+      const trFromWrap = document.getElementById('tr-from-wrap');
+      const trFromAcc = document.getElementById('tr-from-acc');
+      const trToAcc = document.getElementById('tr-to-acc');
+      const trAmount = document.getElementById('tr-amount');
+      const trNote = document.getElementById('tr-note');
+      let transferMode = 'transfer';
+
+      let currentDpType = 'paona';
+      let editingDpId = null;
+      const dpForm = document.getElementById('dp-form');
+      const dpPerson = document.getElementById('dp-person');
+      const dpAmount = document.getElementById('dp-amount');
+      const dpDate = document.getElementById('dp-date');
+      const dpNote = document.getElementById('dp-note');
+      const dpTypePaonaBtn = document.getElementById('dp-type-paona-btn');
+      const dpTypeDenaBtn = document.getElementById('dp-type-dena-btn');
+      const dpSubmitBtn = document.getElementById('dp-submit-btn');
+      const dpFormTitle = document.getElementById('dp-form-title');
+      const dpCancelEditBtn = document.getElementById('dp-cancel-edit-btn');
+      const dpFilterType = document.getElementById('dp-filter-type');
+      const dpFilterStatus = document.getElementById('dp-filter-status');
+      const dpSearch = document.getElementById('dp-search');
+      const addCategoryForm = document.getElementById('add-category-form');
+      const newCatEmoji = document.getElementById('new-cat-emoji');
+      const newCatName = document.getElementById('new-cat-name');
+      const modalCategoryList = document.getElementById('modal-category-list');
+
+      const backupModal = document.getElementById('backup-modal');
+      const totalSavedCount = document.getElementById('total-saved-count');
+      const clearConfirmBox = document.getElementById('clear-confirm-box');
+
+      const installModal = document.getElementById('install-modal');
+      const nativeInstallBtn = document.getElementById('native-install-btn');
+
+      // --- Toast Helper ---
+      let toastTimer = null;
+      function showToast(msg, icon = '✅') {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        document.getElementById('toast-icon').textContent = icon;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      // --- Navigation Tabs ---
+      function switchNavTab(tabName) {
+        activeNavTab = tabName;
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          const isTarget = btn.getAttribute('data-nav-tab') === tabName;
+          btn.className = isTarget
+            ? 'nav-tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold btn-dark-teal text-white shadow-xs whitespace-nowrap transition'
+            : 'nav-tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap transition';
+        });
+        document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
+        const activeView = document.getElementById(`view-${tabName}`);
+        if (activeView) activeView.classList.remove('hidden');
+
+        if (tabName === 'monthly') renderMonthlyComparison();
+        if (tabName === 'savings') renderSavingsView();
+        if (tabName === 'dena_paona') renderDenaPaonaView();
+        if (tabName === 'dashboard' && showDashChart) renderChart(getMonthEntries());
+      }
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchNavTab(btn.getAttribute('data-nav-tab')));
+      });
+
+      document.getElementById('quick-add-expense-btn').addEventListener('click', () => {
+        setFormType('expense');
+        switchNavTab('entry');
+        entryAmount.focus();
+      });
+      document.getElementById('quick-add-income-btn').addEventListener('click', () => {
+        setFormType('income');
+        switchNavTab('entry');
+        entryAmount.focus();
+      });
+      document.getElementById('dash-see-all-btn').addEventListener('click', () => switchNavTab('ledger'));
+
+      dashToggleChartBtn.addEventListener('click', () => {
+        showDashChart = !showDashChart;
+        if (showDashChart) {
+          dashboardRecentList.classList.add('hidden');
+          dashboardChartWrap.classList.remove('hidden');
+          dashToggleChartBtn.textContent = 'তালিকা দেখুন';
+          renderChart(getMonthEntries());
+        } else {
+          dashboardChartWrap.classList.add('hidden');
+          dashboardRecentList.classList.remove('hidden');
+          dashToggleChartBtn.textContent = 'চার্ট দেখুন';
+        }
+      });
+
+      // --- Change Logo ---
+      document.getElementById('change-logo-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          document.getElementById('header-logo-img').src = dataUrl;
+          document.getElementById('install-modal-logo').src = dataUrl;
+          document.getElementById('app-favicon').href = dataUrl;
+          document.getElementById('apple-icon').href = dataUrl;
+          try {
+            localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+          } catch (err) {}
+          showToast('নতুন লোগো সেট করা হয়েছে');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      // --- Month Navigation ---
+      function shiftMonth(delta) {
+        const [y, m] = selectedMonth.split('-').map(Number);
+        const dt = new Date(y, m - 1 + delta, 1);
+        const ny = dt.getFullYear();
+        const nm = String(dt.getMonth() + 1).padStart(2, '0');
+        selectedMonth = `${ny}-${nm}`;
+        monthPicker.value = selectedMonth;
+        renderAll();
+      }
+
+      document.getElementById('prev-month-btn').addEventListener('click', () => shiftMonth(-1));
+      document.getElementById('next-month-btn').addEventListener('click', () => shiftMonth(1));
+      monthPicker.addEventListener('change', (e) => {
+        if (e.target.value) {
+          selectedMonth = e.target.value;
+          renderAll();
+        }
+      });
+
+      // --- Form Type Toggle ---
+      function setFormType(type) {
+        currentFormType = type;
+        if (type === 'expense') {
+          typeExpenseBtn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-rose-600 text-white shadow-xs';
+          typeIncomeBtn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+          submitEntryBtn.className = 'w-full py-3.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-base shadow-xs transition';
+          submitEntryBtn.textContent = 'ব্যয় হিসেবে সেভ করুন';
+        } else {
+          typeIncomeBtn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow-xs';
+          typeExpenseBtn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+          submitEntryBtn.className = 'w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base shadow-xs transition';
+          submitEntryBtn.textContent = 'আয় হিসেবে সেভ করুন';
+        }
+        populateCategorySelects();
+      }
+
+      typeExpenseBtn.addEventListener('click', () => setFormType('expense'));
+      typeIncomeBtn.addEventListener('click', () => setFormType('income'));
+
+      function populateCategorySelects() {
+        const list = state.categories[currentFormType] || [];
+        entryCategory.innerHTML = '';
+        list.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat.id;
+          opt.textContent = `${cat.emoji} ${cat.name}`;
+          entryCategory.appendChild(opt);
+        });
+
+        const prevFilter = filterCategory.value;
+        filterCategory.innerHTML = '<option value="all">সব খাত</option>';
+        const allCats = [
+          ...state.categories.income.map(c => ({ ...c, group: 'আয়' })),
+          ...state.categories.expense.map(c => ({ ...c, group: 'ব্যয়' }))
+        ];
+        allCats.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat.id;
+          opt.textContent = `${cat.emoji} ${cat.name} (${cat.group})`;
+          filterCategory.appendChild(opt);
+        });
+        if ([...filterCategory.options].some(o => o.value === prevFilter)) {
+          filterCategory.value = prevFilter;
+        }
+
+        if (savingsCategory) {
+          const prevSav = savingsCategory.value;
+          savingsCategory.innerHTML = '';
+          (state.categories.savings || []).forEach(cat => {
+            const opt = document.createElement('option');
+            opt.value = cat.id;
+            opt.textContent = `${cat.emoji} ${cat.name}`;
+            savingsCategory.appendChild(opt);
+          });
+          if ([...savingsCategory.options].some(o => o.value === prevSav)) {
+            savingsCategory.value = prevSav;
+          }
+        }
+
+        const accList = state.categories.accounts || [];
+        [entryAccount, trFromAcc, trToAcc].forEach(sel => {
+          if (!sel) return;
+          const prev = sel.value;
+          sel.innerHTML = '';
+          accList.forEach(acc => {
+            const opt = document.createElement('option');
+            opt.value = acc.id;
+            opt.textContent = `${acc.emoji} ${acc.name}`;
+            sel.appendChild(opt);
+          });
+          if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+        });
+        if (trToAcc && accList.length > 1 && trToAcc.value === trFromAcc.value) {
+          trToAcc.selectedIndex = 1;
+        }
+      }
+
+      function findCategory(type, id) {
+        const list = state.categories[type] || [];
+        return list.find(c => c.id === id) || { id, name: 'অন্যান্য', emoji: '📌' };
+      }
+
+      function getMonthEntries() {
+        return state.entries.filter(e => e.date && e.date.startsWith(selectedMonth));
+      }
+
+      function getNextMonthYM(ym) {
+        const parts = ym.split('-');
+        let y = parseInt(parts[0], 10);
+        let m = parseInt(parts[1], 10);
+        m++;
+        if (m > 12) { m = 1; y++; }
+        return `${y}-${String(m).padStart(2, '0')}`;
+      }
+
+      function formatSignedTaka(amount) {
+        const num = Number(amount) || 0;
+        if (num > 0) return '+' + formatTaka(num);
+        if (num < 0) return '-' + formatTaka(Math.abs(num));
+        return formatTaka(0);
+      }
+
+      function getCarryForwardBalance(targetYm) {
+        let opening = 0;
+        state.entries.forEach(e => {
+          if (!e.date) return;
+          const ym = e.date.slice(0, 7);
+          if (ym < targetYm) {
+            const amt = Number(e.amount) || 0;
+            if (e.type === 'income') opening += amt;
+            else opening -= amt;
+          }
+        });
+        return Math.round(opening * 100) / 100;
+      }
+
+      // --- Submit New Entry ---
+      entryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amountVal = parseFloat(entryAmount.value);
+        if (!amountVal || amountVal <= 0) {
+          showToast('সঠিক টাকার পরিমাণ লিখুন', '⚠️');
+          return;
+        }
+        const dateVal = entryDate.value || getTodayISO();
+        const catId = entryCategory.value;
+        const noteVal = entryNote.value.trim();
+
+        const accId = entryAccount ? entryAccount.value : (state.categories.accounts[0]?.id || 'acc_cash');
+        const newEntry = {
+          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: currentFormType,
+          amount: Math.round(amountVal * 100) / 100,
+          categoryId: catId,
+          accountId: accId,
+          date: dateVal,
+          note: noteVal
+        };
+
+        state.entries.unshift(newEntry);
+        saveState();
+
+        const entryMonth = dateVal.slice(0, 7);
+        if (entryMonth !== selectedMonth) {
+          selectedMonth = entryMonth;
+          monthPicker.value = selectedMonth;
+        }
+
+        entryAmount.value = '';
+        entryNote.value = '';
+        renderAll();
+        showToast(currentFormType === 'income' ? 'আয় যোগ হয়েছে ও ব্যালেন্স বেড়েছে' : 'ব্যয় যোগ হয়েছে ও ব্যালেন্স কমেছে');
+      });
+
+      function deleteEntry(id) {
+        state.entries = state.entries.filter(item => item.id !== id);
+        saveState();
+        renderAll();
+        showToast('হিসাবটি মুছে ফেলা হয়েছে', '🗑️');
+      }
+
+      // --- Render All ---
+      function renderAll() {
+        document.querySelectorAll('.selected-month-label').forEach(el => {
+          el.textContent = formatMonthLabel(selectedMonth);
+        });
+
+        const monthEntries = getMonthEntries();
+        let totalIncome = 0;
+        let totalExpense = 0;
+        let incomeCount = 0;
+        let expenseCount = 0;
+
+        monthEntries.forEach(e => {
+          if (e.type === 'income') {
+            totalIncome += Number(e.amount) || 0;
+            incomeCount++;
+          } else {
+            totalExpense += Number(e.amount) || 0;
+            expenseCount++;
+          }
+        });
+
+        const openingBalance = getCarryForwardBalance(selectedMonth);
+        const monthNet = totalIncome - totalExpense;
+        const closingBalance = openingBalance + monthNet;
+        const balance = closingBalance;
+        const nextMonthLabel = formatMonthLabel(getNextMonthYM(selectedMonth));
+
+        totalIncomeEl.textContent = formatTaka(totalIncome);
+        totalExpenseEl.textContent = formatTaka(totalExpense);
+        balanceEl.textContent = (balance < 0 ? '-' : '') + formatTaka(Math.abs(balance));
+        balanceEl.className = `mt-2 text-2xl sm:text-3xl font-bold tabular-nums ${balance < 0 ? 'text-rose-600' : 'text-emerald-600'}`;
+
+        const balanceSubEl = document.getElementById('balance-subtitle-label');
+        if (balanceSubEl) {
+          if (openingBalance !== 0) {
+            balanceSubEl.textContent = balance >= 0 ? 'উদ্বৃত্ত (আগের জেরসহ নিট)' : 'ঘাটতি (আগের জেরসহ নিট)';
+          } else {
+            balanceSubEl.textContent = balance >= 0 ? 'আয় থেকে ব্যয় বাদে বর্তমান জমা' : 'আয়ের তুলনায় ব্যয় বেশি (ঘাটতি)';
+          }
+        }
+
+        // Update Monthly Net Closing & Carry-Forward Card
+        const cfOpeningEl = document.getElementById('cf-opening-display');
+        const cfOpeningLbl = document.getElementById('cf-opening-label');
+        const cfIncomeEl = document.getElementById('cf-income-display');
+        const cfExpenseEl = document.getElementById('cf-expense-display');
+        const cfMonthNetEl = document.getElementById('cf-month-net-display');
+        const cfMonthNetLbl = document.getElementById('cf-month-net-label');
+        const cfClosingBox = document.getElementById('cf-closing-box');
+        const cfClosingEl = document.getElementById('cf-closing-display');
+        const cfNextMonthLbl = document.getElementById('cf-next-month-label');
+        const closingBadge = document.getElementById('closing-status-badge');
+
+        if (cfOpeningEl) {
+          cfOpeningEl.textContent = formatSignedTaka(openingBalance);
+          cfOpeningEl.className = `mt-1 text-base sm:text-lg font-bold tabular-nums ${openingBalance > 0 ? 'text-emerald-600' : openingBalance < 0 ? 'text-rose-600' : 'text-slate-700'}`;
+          cfOpeningLbl.textContent = openingBalance > 0 ? 'আগের মাসের উদ্বৃত্ত' : openingBalance < 0 ? 'আগের মাসের ঘাটতি' : 'কোনো পূর্বের জের নেই';
+
+          cfIncomeEl.textContent = formatTaka(totalIncome);
+          cfExpenseEl.textContent = formatTaka(totalExpense);
+
+          cfMonthNetEl.textContent = formatSignedTaka(monthNet);
+          cfMonthNetEl.className = `mt-1 text-base sm:text-lg font-bold tabular-nums ${monthNet > 0 ? 'text-emerald-600' : monthNet < 0 ? 'text-rose-600' : 'text-slate-700'}`;
+          cfMonthNetLbl.textContent = monthNet > 0 ? 'এই মাসের উদ্বৃত্ত' : monthNet < 0 ? 'এই মাসের ঘাটতি' : 'আয় ও ব্যয় সমান';
+
+          cfClosingEl.textContent = formatSignedTaka(closingBalance);
+          if (closingBalance > 0) {
+            cfClosingBox.className = 'col-span-2 lg:col-span-1 p-3 rounded-lg bg-emerald-50 border border-emerald-200';
+            cfClosingEl.className = 'mt-1 text-base sm:text-lg font-bold text-emerald-700 tabular-nums';
+            cfNextMonthLbl.className = 'mt-0.5 text-[11px] font-medium text-emerald-700/90';
+            cfNextMonthLbl.textContent = `উদ্বৃত্ত → ${nextMonthLabel}-এ যুক্ত হবে`;
+            closingBadge.className = 'inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+            closingBadge.textContent = `উদ্বৃত্ত: ${formatTaka(closingBalance)}`;
+          } else if (closingBalance < 0) {
+            cfClosingBox.className = 'col-span-2 lg:col-span-1 p-3 rounded-lg bg-rose-50 border border-rose-200';
+            cfClosingEl.className = 'mt-1 text-base sm:text-lg font-bold text-rose-700 tabular-nums';
+            cfNextMonthLbl.className = 'mt-0.5 text-[11px] font-medium text-rose-700/90';
+            cfNextMonthLbl.textContent = `ঘাটতি → ${nextMonthLabel}-এ যুক্ত হবে`;
+            closingBadge.className = 'inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';
+            closingBadge.textContent = `ঘাটতি: ${formatTaka(Math.abs(closingBalance))}`;
+          } else {
+            cfClosingBox.className = 'col-span-2 lg:col-span-1 p-3 rounded-lg bg-slate-50 border border-slate-200';
+            cfClosingEl.className = 'mt-1 text-base sm:text-lg font-bold text-slate-700 tabular-nums';
+            cfNextMonthLbl.className = 'mt-0.5 text-[11px] font-medium text-slate-500';
+            cfNextMonthLbl.textContent = `${nextMonthLabel}-এ জের: ৳ ০`;
+            closingBadge.className = 'inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+            closingBadge.textContent = 'সমান (৳ ০)';
+          }
+        }
+
+        incomeCountEl.textContent = `${toBnDigits(incomeCount)}টি আয়ের হিসাব`;
+        expenseCountEl.textContent = `${toBnDigits(expenseCount)}টি ব্যয়ের হিসাব`;
+
+        const ratio = totalIncome > 0 ? Math.min(100, Math.round((totalExpense / totalIncome) * 100)) : (totalExpense > 0 ? 100 : 0);
+        expenseRatioEl.textContent = `${toBnDigits(ratio)}%`;
+        expenseProgressEl.style.width = `${ratio}%`;
+        expenseProgressEl.className = `h-full rounded-full transition-all duration-300 ${ratio >= 90 ? 'bg-rose-500' : ratio >= 70 ? 'bg-amber-500' : 'bg-[#114b4f]'}`;
+
+        renderDashboardCards(monthEntries, totalExpense);
+        renderLedger(monthEntries);
+        renderEntryViewRecent(monthEntries);
+        renderCategorySummary(monthEntries, totalIncome, totalExpense);
+        if (showDashChart) renderChart(monthEntries);
+        if (activeNavTab === 'monthly') renderMonthlyComparison();
+        renderAccountsBreakdown();
+        renderSavingsView();
+        renderDenaPaonaView();
+        totalSavedCount.textContent = `${toBnDigits(state.entries.length + (state.savings || []).length + (state.denaPaona || []).length)}টি`;
+      }
+
+      function renderDashboardCards(monthEntries, totalExpense) {
+        // Left card: Expense category progress bars (like Batch Capacity in reference)
+        const expMap = {};
+        monthEntries.filter(e => e.type === 'expense').forEach(e => {
+          expMap[e.categoryId] = (expMap[e.categoryId] || 0) + (Number(e.amount) || 0);
+        });
+
+        const expCats = state.categories.expense || [];
+        dashboardCategoryBars.innerHTML = '';
+        expCats.slice(0, 6).forEach(cat => {
+          const sum = expMap[cat.id] || 0;
+          const pct = totalExpense > 0 ? Math.round((sum / totalExpense) * 100) : 0;
+          const item = document.createElement('div');
+          item.className = 'space-y-1.5';
+          item.innerHTML = `
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-semibold text-slate-800">${cat.emoji} ${escapeHtml(cat.name)}</span>
+              <span class="text-xs sm:text-sm font-medium text-slate-600 tabular-nums">${formatTaka(sum)} <span class="text-slate-400">(${toBnDigits(pct)}%)</span></span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-[#114b4f] rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          `;
+          dashboardCategoryBars.appendChild(item);
+        });
+
+        // Right card: Recent transactions (like Recent Exam Performance in reference)
+        const recent = [...monthEntries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+        if (recent.length === 0) {
+          dashboardRecentList.innerHTML = `
+            <div class="py-10 px-4 text-center border border-dashed border-slate-200 rounded-xl">
+              <p class="text-sm font-semibold text-slate-700">এই মাসে এখনো কোনো লেনদেন নেই</p>
+              <p class="text-xs text-slate-400 mt-1">উপরের "+ নতুন ব্যয়" বা "+ নতুন আয়" থেকে শুরু করুন।</p>
+            </div>
+          `;
+          return;
+        }
+
+        dashboardRecentList.innerHTML = '';
+        recent.forEach(item => {
+          const cat = findCategory(item.type, item.categoryId);
+          const isIncome = item.type === 'income';
+          const card = document.createElement('div');
+          card.className = 'flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70';
+          card.innerHTML = `
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-800 truncate">${cat.emoji} ${escapeHtml(cat.name)}</p>
+              <p class="text-xs text-slate-500 truncate">${formatDateBn(item.date)}${item.accountId ? ' • ' + escapeHtml(findCategory('accounts', item.accountId).name) : ''}${item.note ? ' • ' + escapeHtml(item.note) : ''}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold tabular-nums shrink-0 ${isIncome ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
+              ${isIncome ? '+' : '-'} ${formatTaka(item.amount)}
+            </span>
+          `;
+          dashboardRecentList.appendChild(card);
+        });
+      }
+
+      function renderEntryViewRecent(monthEntries) {
+        const recent = [...monthEntries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+        if (recent.length === 0) {
+          entryViewRecentList.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">এখনো কোনো এন্ট্রি নেই।</p>`;
+          return;
+        }
+        entryViewRecentList.innerHTML = '';
+        recent.forEach(item => {
+          const cat = findCategory(item.type, item.categoryId);
+          const isIncome = item.type === 'income';
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-100 bg-slate-50/70';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-slate-800 truncate">${cat.emoji} ${escapeHtml(cat.name)}</p>
+              <p class="text-xs text-slate-500 truncate">${formatDateBn(item.date)}${item.accountId ? ' • ' + escapeHtml(findCategory('accounts', item.accountId).name) : ''}${item.note ? ' • ' + escapeHtml(item.note) : ''}</p>
+            </div>
+            <span class="text-sm font-bold tabular-nums ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">
+              ${isIncome ? '+' : '-'} ${formatTaka(item.amount)}
+            </span>
+          `;
+          entryViewRecentList.appendChild(row);
+        });
+      }
+
+      function renderLedger(monthEntries) {
+        const typeFilterVal = filterType.value;
+        const catFilterVal = filterCategory.value;
+        const query = searchEntries.value.trim().toLowerCase();
+
+        const filtered = monthEntries
+          .filter(e => typeFilterVal === 'all' || e.type === typeFilterVal)
+          .filter(e => catFilterVal === 'all' || e.categoryId === catFilterVal)
+          .filter(e => {
+            if (!query) return true;
+            const cat = findCategory(e.type, e.categoryId);
+            return (e.note || '').toLowerCase().includes(query) || cat.name.toLowerCase().includes(query);
+          })
+          .sort((a, b) => b.date.localeCompare(a.date));
+
+        if (filtered.length === 0) {
+          ledgerView.innerHTML = `
+            <div class="py-12 px-4 text-center border-2 border-dashed border-slate-200 rounded-xl">
+              <p class="text-sm font-semibold text-slate-700">এই মাসে এখনো কোনো হিসাব পাওয়া যায়নি</p>
+              <p class="text-xs text-slate-400 mt-1">নতুন আয় বা ব্যয় যোগ করুন, অথবা নমুনা ডেটা লোড করুন।</p>
+            </div>
+          `;
+          return;
+        }
+
+        ledgerView.innerHTML = '';
+        filtered.forEach(item => {
+          const cat = findCategory(item.type, item.categoryId);
+          const isIncome = item.type === 'income';
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white transition';
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 ${isIncome ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
+                ${cat.emoji}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(cat.name)}</p>
+                <p class="text-xs text-slate-500 truncate">${formatDateBn(item.date)}${item.accountId ? ' • ' + escapeHtml(findCategory('accounts', item.accountId).name) : ''}${item.note ? ' • ' + escapeHtml(item.note) : ''}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-sm sm:text-base font-bold tabular-nums ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">
+                ${isIncome ? '+' : '-'} ${formatTaka(item.amount)}
+              </span>
+              <button type="button" data-del-id="${item.id}" aria-label="মুছুন" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          `;
+          row.querySelector('[data-del-id]').addEventListener('click', () => deleteEntry(item.id));
+          ledgerView.appendChild(row);
+        });
+      }
+
+      function renderCategorySummary(monthEntries, totalIncome, totalExpense) {
+        function buildGroup(type, total, targetEl, barColor) {
+          const map = {};
+          monthEntries.filter(e => e.type === type).forEach(e => {
+            map[e.categoryId] = (map[e.categoryId] || 0) + (Number(e.amount) || 0);
+          });
+          const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
+          if (sorted.length === 0) {
+            targetEl.innerHTML = `<p class="text-xs text-slate-400 py-3">এই মাসে কোনো তথ্য নেই।</p>`;
+            return;
+          }
+          targetEl.innerHTML = '';
+          sorted.forEach(([catId, sum]) => {
+            const cat = findCategory(type, catId);
+            const pct = total > 0 ? Math.round((sum / total) * 100) : 0;
+            const div = document.createElement('div');
+            div.className = 'p-3 rounded-xl bg-slate-50 border border-slate-100';
+            div.innerHTML = `
+              <div class="flex items-center justify-between text-sm mb-1.5">
+                <span class="font-semibold text-slate-800">${cat.emoji} ${escapeHtml(cat.name)}</span>
+                <span class="font-bold tabular-nums text-slate-900">${formatTaka(sum)} <span class="text-xs font-normal text-slate-500">(${toBnDigits(pct)}%)</span></span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full" style="width: ${pct}%"></div>
+              </div>
+            `;
+            targetEl.appendChild(div);
+          });
+        }
+
+        buildGroup('income', totalIncome, incomeCatSummary, 'bg-emerald-500');
+        buildGroup('expense', totalExpense, expenseCatSummary, 'bg-rose-500');
+      }
+
+      function renderChart(monthEntries) {
+        const canvas = document.getElementById('expense-chart');
+        const emptyMsg = document.getElementById('chart-empty-msg');
+        const map = {};
+        monthEntries.filter(e => e.type === 'expense').forEach(e => {
+          map[e.categoryId] = (map[e.categoryId] || 0) + (Number(e.amount) || 0);
+        });
+        const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+
+        if (entries.length === 0) {
+          canvas.classList.add('hidden');
+          emptyMsg.classList.remove('hidden');
+          if (expenseChart) {
+            expenseChart.destroy();
+            expenseChart = null;
+          }
+          return;
+        }
+
+        canvas.classList.remove('hidden');
+        emptyMsg.classList.add('hidden');
+
+        const labels = entries.map(([id]) => {
+          const c = findCategory('expense', id);
+          return `${c.emoji} ${c.name}`;
+        });
+        const values = entries.map(([, val]) => val);
+
+        if (expenseChart) expenseChart.destroy();
+        expenseChart = new Chart(canvas.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [{
+              data: values,
+              backgroundColor: entries.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]),
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { boxWidth: 12, padding: 10, font: { family: "'Hind Siliguri', sans-serif", size: 12 } }
+              },
+              tooltip: {
+                callbacks: { label: (ctx) => ` ${ctx.label}: ${formatTaka(ctx.parsed)}` }
+              }
+            }
+          }
+        });
+      }
+
+      function renderMonthlyComparison() {
+        const monthMap = {};
+        state.entries.forEach(e => {
+          if (!e.date) return;
+          const ym = e.date.slice(0, 7);
+          if (!monthMap[ym]) monthMap[ym] = { income: 0, expense: 0 };
+          if (e.type === 'income') monthMap[ym].income += Number(e.amount) || 0;
+          else monthMap[ym].expense += Number(e.amount) || 0;
+        });
+
+        const months = Object.keys(monthMap).sort();
+        const canvas = document.getElementById('monthly-bar-chart');
+        if (monthlyChart) monthlyChart.destroy();
+
+        if (months.length === 0) {
+          monthlyTableWrap.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">তুলনা দেখার জন্য এখনো কোনো মাসের হিসাব নেই।</p>`;
+          return;
+        }
+
+        monthlyChart = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: months.map(formatMonthLabel),
+            datasets: [
+              { label: 'মোট আয়', data: months.map(m => monthMap[m].income), backgroundColor: '#114b4f', borderRadius: 6 },
+              { label: 'মোট ব্যয়', data: months.map(m => monthMap[m].expense), backgroundColor: '#f43f5e', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { font: { family: "'Hind Siliguri', sans-serif" } } }
+            }
+          }
+        });
+
+        let runningBalance = 0;
+        const monthlyRows = months.map(m => {
+          const d = monthMap[m];
+          const opening = runningBalance;
+          const monthNet = d.income - d.expense;
+          const closing = opening + monthNet;
+          runningBalance = closing;
+          return { ym: m, opening, income: d.income, expense: d.expense, monthNet, closing };
+        });
+
+        let tableHtml = `
+          <table class="w-full text-sm text-left border-collapse min-w-[600px]">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                <th class="py-2.5 px-3">মাস</th>
+                <th class="py-2.5 px-3">আগের জের</th>
+                <th class="py-2.5 px-3">মোট আয়</th>
+                <th class="py-2.5 px-3">মোট ব্যয়</th>
+                <th class="py-2.5 px-3">মাসের নিট (উদ্বৃত্ত/ঘাটতি)</th>
+                <th class="py-2.5 px-3">মাস শেষে জের</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+        `;
+        monthlyRows.slice().reverse().forEach(r => {
+          const netBadge = r.monthNet > 0
+            ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">উদ্বৃত্ত</span>'
+            : r.monthNet < 0
+              ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 font-semibold">ঘাটতি</span>'
+              : '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 font-semibold">সমান</span>';
+          tableHtml += `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${formatMonthLabel(r.ym)}</td>
+              <td class="py-2.5 px-3 font-medium tabular-nums whitespace-nowrap ${r.opening < 0 ? 'text-rose-600' : r.opening > 0 ? 'text-emerald-600' : 'text-slate-500'}">${formatSignedTaka(r.opening)}</td>
+              <td class="py-2.5 px-3 font-semibold text-emerald-600 tabular-nums whitespace-nowrap">${formatTaka(r.income)}</td>
+              <td class="py-2.5 px-3 font-semibold text-rose-600 tabular-nums whitespace-nowrap">${formatTaka(r.expense)}</td>
+              <td class="py-2.5 px-3 font-semibold tabular-nums whitespace-nowrap ${r.monthNet < 0 ? 'text-rose-600' : r.monthNet > 0 ? 'text-[#114b4f]' : 'text-slate-600'}">${formatSignedTaka(r.monthNet)}${netBadge}</td>
+              <td class="py-2.5 px-3 font-bold tabular-nums whitespace-nowrap ${r.closing < 0 ? 'text-rose-700' : r.closing > 0 ? 'text-emerald-700' : 'text-slate-700'}">${formatSignedTaka(r.closing)}</td>
+            </tr>
+          `;
+        });
+        tableHtml += '</tbody></table>';
+        monthlyTableWrap.innerHTML = tableHtml;
+      }
+
+      // --- Savings Logic ---
+      function setSavingsAction(action) {
+        currentSavingsAction = action;
+        if (action === 'deposit') {
+          savTypeDepositBtn.className = 'py-2 rounded-lg text-sm font-semibold bg-[#114b4f] text-white shadow-xs transition';
+          savTypeWithdrawBtn.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+          submitSavingsBtn.className = 'w-full py-3 px-4 rounded-xl btn-dark-teal text-white font-semibold text-base shadow-xs transition';
+          submitSavingsBtn.textContent = 'সেভিংসে জমা করুন';
+        } else {
+          savTypeWithdrawBtn.className = 'py-2 rounded-lg text-sm font-semibold bg-amber-600 text-white shadow-xs transition';
+          savTypeDepositBtn.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+          submitSavingsBtn.className = 'w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-base shadow-xs transition';
+          submitSavingsBtn.textContent = 'সেভিংস থেকে উত্তোলন করুন';
+        }
+      }
+
+      savTypeDepositBtn.addEventListener('click', () => setSavingsAction('deposit'));
+      savTypeWithdrawBtn.addEventListener('click', () => setSavingsAction('withdraw'));
+
+      savingsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = parseFloat(savingsAmount.value);
+        if (!amt || amt <= 0) {
+          showToast('সঠিক টাকার পরিমাণ লিখুন', '⚠️');
+          return;
+        }
+        const dateVal = savingsDate.value || getTodayISO();
+        const catId = savingsCategory.value;
+        const noteVal = savingsNote.value.trim();
+
+        if (!Array.isArray(state.savings)) state.savings = [];
+        state.savings.unshift({
+          id: 'sav_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          action: currentSavingsAction,
+          amount: Math.round(amt * 100) / 100,
+          categoryId: catId,
+          date: dateVal,
+          note: noteVal
+        });
+        saveState();
+        savingsAmount.value = '';
+        savingsNote.value = '';
+        renderAll();
+        showToast(currentSavingsAction === 'deposit' ? 'সেভিংসে জমা হয়েছে' : 'সেভিংস থেকে উত্তোলন হয়েছে');
+      });
+
+      function deleteSavingsEntry(id) {
+        state.savings = (state.savings || []).filter(item => item.id !== id);
+        saveState();
+        renderAll();
+        showToast('সেভিংস লেনদেন মুছে ফেলা হয়েছে', '🗑️');
+      }
+
+      function renderSavingsView() {
+        const list = state.savings || [];
+        const savCats = state.categories.savings || [];
+        let totalNet = 0;
+        let monthNet = 0;
+        let monthCount = 0;
+        const catTotals = {};
+
+        list.forEach(item => {
+          const val = (item.action === 'withdraw' ? -1 : 1) * (Number(item.amount) || 0);
+          totalNet += val;
+          catTotals[item.categoryId] = (catTotals[item.categoryId] || 0) + val;
+          if (item.date && item.date.startsWith(selectedMonth)) {
+            monthNet += val;
+            monthCount++;
+          }
+        });
+
+        document.getElementById('savings-total-display').textContent = (totalNet < 0 ? '-' : '') + formatTaka(Math.abs(totalNet));
+        document.getElementById('savings-month-display').textContent = (monthNet < 0 ? '-' : '') + formatTaka(Math.abs(monthNet));
+        document.getElementById('savings-month-count').textContent = `${toBnDigits(monthCount)}টি সঞ্চয় লেনদেন`;
+        document.getElementById('savings-cat-count').textContent = `${toBnDigits(savCats.length)}টি`;
+
+        const gridEl = document.getElementById('savings-categories-grid');
+        gridEl.innerHTML = '';
+        savCats.forEach(cat => {
+          const amt = catTotals[cat.id] || 0;
+          const pct = totalNet > 0 && amt > 0 ? Math.min(100, Math.round((amt / totalNet) * 100)) : 0;
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5';
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-bold text-slate-800">${cat.emoji} ${escapeHtml(cat.name)}</span>
+              <span class="font-bold tabular-nums text-[#114b4f]">${(amt < 0 ? '-' : '') + formatTaka(Math.abs(amt))} <span class="text-xs font-normal text-slate-500">(${toBnDigits(pct)}%)</span></span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-[#114b4f] rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          `;
+          gridEl.appendChild(card);
+        });
+
+        const historyEl = document.getElementById('savings-history-list');
+        if (list.length === 0) {
+          historyEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-8">এখনো কোনো সেভিংস লেনদেন নেই। বাম দিকের ফর্ম থেকে জমা শুরু করুন।</p>`;
+          return;
+        }
+        historyEl.innerHTML = '';
+        [...list].sort((a, b) => b.date.localeCompare(a.date)).forEach(item => {
+          const cat = findCategory('savings', item.categoryId);
+          const isDeposit = item.action !== 'withdraw';
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200/80 bg-slate-50/60';
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg flex items-center justify-center text-base shrink-0 ${isDeposit ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-700'}">
+                ${cat.emoji}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(cat.name)}</p>
+                <p class="text-xs text-slate-500 truncate">${formatDateBn(item.date)}${item.accountId ? ' • ' + escapeHtml(findCategory('accounts', item.accountId).name) : ''}${item.note ? ' • ' + escapeHtml(item.note) : ''}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-bold tabular-nums ${isDeposit ? 'text-[#114b4f]' : 'text-amber-600'}">
+                ${isDeposit ? '+' : '-'} ${formatTaka(item.amount)}
+              </span>
+              <button type="button" data-sav-del="${item.id}" aria-label="মুছুন" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          `;
+          row.querySelector('[data-sav-del]').addEventListener('click', () => deleteSavingsEntry(item.id));
+          historyEl.appendChild(row);
+        });
+      }
+
+      // --- Balance Accounts Breakdown & Transfer ---
+      function renderAccountsBreakdown() {
+        const grid = document.getElementById('dashboard-accounts-grid');
+        if (!grid) return;
+        const accs = state.categories.accounts || [];
+        const defaultAccId = accs[0]?.id || 'acc_cash';
+        const balances = {};
+        accs.forEach(a => balances[a.id] = 0);
+
+        state.entries.forEach(e => {
+          const aid = (e.accountId && balances.hasOwnProperty(e.accountId)) ? e.accountId : defaultAccId;
+          const val = Number(e.amount) || 0;
+          balances[aid] += (e.type === 'income' ? val : -val);
+        });
+
+        (state.accountTransfers || []).forEach(tr => {
+          const val = Number(tr.amount) || 0;
+          if (tr.mode === 'adjust') {
+            if (balances.hasOwnProperty(tr.toAccountId)) balances[tr.toAccountId] += val;
+          } else {
+            if (balances.hasOwnProperty(tr.fromAccountId)) balances[tr.fromAccountId] -= val;
+            if (balances.hasOwnProperty(tr.toAccountId)) balances[tr.toAccountId] += val;
+          }
+        });
+
+        grid.innerHTML = '';
+        accs.forEach(acc => {
+          const bal = balances[acc.id] || 0;
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between';
+          card.innerHTML = `
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+              <span class="text-base">${acc.emoji}</span>
+              <span class="truncate">${escapeHtml(acc.name)}</span>
+            </div>
+            <div class="mt-2 text-lg font-bold tabular-nums ${bal < 0 ? 'text-rose-600' : 'text-[#114b4f]'}">
+              ${(bal < 0 ? '-' : '') + formatTaka(Math.abs(bal))}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById('open-transfer-modal-btn').addEventListener('click', () => {
+        transferModal.classList.remove('hidden');
+      });
+      document.getElementById('close-transfer-modal').addEventListener('click', () => {
+        transferModal.classList.add('hidden');
+      });
+      transferModal.addEventListener('click', (e) => {
+        if (e.target === transferModal) transferModal.classList.add('hidden');
+      });
+
+      document.getElementById('tr-mode-transfer').addEventListener('click', () => {
+        transferMode = 'transfer';
+        document.getElementById('tr-mode-transfer').className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#114b4f] shadow-xs';
+        document.getElementById('tr-mode-adjust').className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600';
+        trFromWrap.classList.remove('hidden');
+      });
+      document.getElementById('tr-mode-adjust').addEventListener('click', () => {
+        transferMode = 'adjust';
+        document.getElementById('tr-mode-adjust').className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#114b4f] shadow-xs';
+        document.getElementById('tr-mode-transfer').className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600';
+        trFromWrap.classList.add('hidden');
+      });
+
+      transferForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = parseFloat(trAmount.value);
+        if (!amt || amt <= 0) {
+          showToast('সঠিক পরিমাণ লিখুন', '⚠️');
+          return;
+        }
+        if (transferMode === 'transfer' && trFromAcc.value === trToAcc.value) {
+          showToast('ভিন্ন দুটি খাত নির্বাচন করুন', '⚠️');
+          return;
+        }
+        if (!Array.isArray(state.accountTransfers)) state.accountTransfers = [];
+        state.accountTransfers.push({
+          id: 'tr_' + Date.now(),
+          mode: transferMode,
+          fromAccountId: trFromAcc.value,
+          toAccountId: trToAcc.value,
+          amount: Math.round(amt * 100) / 100,
+          date: getTodayISO(),
+          note: trNote.value.trim()
+        });
+        saveState();
+        trAmount.value = '';
+        trNote.value = '';
+        transferModal.classList.add('hidden');
+        renderAll();
+        showToast(transferMode === 'transfer' ? 'ব্যালেন্স ট্রান্সফার সম্পন্ন হয়েছে' : 'ব্যালেন্স খাতে জমা যোগ হয়েছে');
+      });
+
+      // --- Dena-Paona Logic ---
+      function setDpType(type) {
+        currentDpType = type;
+        if (type === 'paona') {
+          dpTypePaonaBtn.className = 'py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-xs transition';
+          dpTypeDenaBtn.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+          dpSubmitBtn.className = 'w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base shadow-xs transition';
+          dpSubmitBtn.textContent = editingDpId ? 'পাওনা আপডেট করুন' : 'পাওনা হিসেবে সেভ করুন';
+        } else {
+          dpTypeDenaBtn.className = 'py-2 rounded-lg text-sm font-semibold bg-rose-600 text-white shadow-xs transition';
+          dpTypePaonaBtn.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+          dpSubmitBtn.className = 'w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-base shadow-xs transition';
+          dpSubmitBtn.textContent = editingDpId ? 'দেনা আপডেট করুন' : 'দেনা হিসেবে সেভ করুন';
+        }
+      }
+
+      dpTypePaonaBtn.addEventListener('click', () => setDpType('paona'));
+      dpTypeDenaBtn.addEventListener('click', () => setDpType('dena'));
+
+      function resetDpForm() {
+        editingDpId = null;
+        dpFormTitle.textContent = 'নতুন দেনা বা পাওনা যোগ করুন';
+        dpCancelEditBtn.classList.add('hidden');
+        dpPerson.value = '';
+        dpAmount.value = '';
+        dpNote.value = '';
+        dpDate.value = getTodayISO();
+        setDpType(currentDpType);
+      }
+
+      dpCancelEditBtn.addEventListener('click', resetDpForm);
+
+      dpForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const person = dpPerson.value.trim();
+        const amt = parseFloat(dpAmount.value);
+        if (!person || !amt || amt <= 0) {
+          showToast('সঠিক নাম ও টাকার পরিমাণ লিখুন', '⚠️');
+          return;
+        }
+        if (!Array.isArray(state.denaPaona)) state.denaPaona = [];
+
+        if (editingDpId) {
+          const item = state.denaPaona.find(x => x.id === editingDpId);
+          if (item) {
+            item.type = currentDpType;
+            item.person = person;
+            item.amount = Math.round(amt * 100) / 100;
+            item.date = dpDate.value || getTodayISO();
+            item.note = dpNote.value.trim();
+          }
+          showToast('দেনা-পাওনা আপডেট হয়েছে');
+        } else {
+          state.denaPaona.unshift({
+            id: 'dp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            type: currentDpType,
+            person,
+            amount: Math.round(amt * 100) / 100,
+            date: dpDate.value || getTodayISO(),
+            note: dpNote.value.trim(),
+            settled: false
+          });
+          showToast(currentDpType === 'paona' ? 'পাওনা তালিকাভুক্ত হয়েছে' : 'দেনা তালিকাভুক্ত হয়েছে');
+        }
+
+        saveState();
+        resetDpForm();
+        renderAll();
+      });
+
+      function startEditDp(item) {
+        editingDpId = item.id;
+        dpFormTitle.textContent = 'দেনা-পাওনা কাস্টমাইজ / এডিট করুন';
+        dpCancelEditBtn.classList.remove('hidden');
+        dpPerson.value = item.person;
+        dpAmount.value = item.amount;
+        dpDate.value = item.date || getTodayISO();
+        dpNote.value = item.note || '';
+        setDpType(item.type);
+        dpPerson.focus();
+      }
+
+      function toggleDpSettled(id) {
+        const item = (state.denaPaona || []).find(x => x.id === id);
+        if (!item) return;
+        item.settled = !item.settled;
+        saveState();
+        renderAll();
+        showToast(item.settled ? 'পরিশোধিত হিসেবে চিহ্নিত হয়েছে' : 'বাকি তালিকায় ফেরত আনা হয়েছে');
+      }
+
+      function deleteDpItem(id) {
+        state.denaPaona = (state.denaPaona || []).filter(x => x.id !== id);
+        if (editingDpId === id) resetDpForm();
+        saveState();
+        renderAll();
+        showToast('তালিকা থেকে মুছে ফেলা হয়েছে', '🗑️');
+      }
+
+      function renderDenaPaonaView() {
+        const list = state.denaPaona || [];
+        let totalPaona = 0;
+        let totalDena = 0;
+        let paonaCount = 0;
+        let denaCount = 0;
+
+        list.forEach(item => {
+          if (item.settled) return;
+          if (item.type === 'paona') {
+            totalPaona += Number(item.amount) || 0;
+            paonaCount++;
+          } else {
+            totalDena += Number(item.amount) || 0;
+            denaCount++;
+          }
+        });
+
+        const net = totalPaona - totalDena;
+        document.getElementById('dp-total-paona').textContent = formatTaka(totalPaona);
+        document.getElementById('dp-paona-count').textContent = `${toBnDigits(paonaCount)} জন থেকে পাওনা`;
+        document.getElementById('dp-total-dena').textContent = formatTaka(totalDena);
+        document.getElementById('dp-dena-count').textContent = `${toBnDigits(denaCount)} জন আমার কাছে পাবে`;
+        const netEl = document.getElementById('dp-net-display');
+        netEl.textContent = (net < 0 ? '-' : '') + formatTaka(Math.abs(net));
+        netEl.className = `mt-2 text-2xl sm:text-3xl font-bold tabular-nums ${net < 0 ? 'text-rose-600' : 'text-[#114b4f]'}`;
+
+        const fType = dpFilterType.value;
+        const fStatus = dpFilterStatus.value;
+        const q = dpSearch.value.trim().toLowerCase();
+
+        const filtered = list
+          .filter(x => fType === 'all' || x.type === fType)
+          .filter(x => fStatus === 'all' || (fStatus === 'settled' ? x.settled : !x.settled))
+          .filter(x => !q || x.person.toLowerCase().includes(q) || (x.note || '').toLowerCase().includes(q))
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        const dpListEl = document.getElementById('dp-list');
+        if (filtered.length === 0) {
+          dpListEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-8 border-2 border-dashed border-slate-200 rounded-xl">এই তালিকায় কোনো দেনা-পাওনা নেই।</p>`;
+          return;
+        }
+
+        dpListEl.innerHTML = '';
+        filtered.forEach(item => {
+          const isPaona = item.type === 'paona';
+          const row = document.createElement('div');
+          row.className = `flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border transition ${item.settled ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-white border-slate-200/90'}`;
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isPaona ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                  ${isPaona ? 'পাওনা' : 'দেনা'}
+                </span>
+                <p class="text-sm font-bold text-slate-900 truncate ${item.settled ? 'line-through' : ''}">${escapeHtml(item.person)}</p>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">${formatDateBn(item.date)}${item.note ? ' • ' + escapeHtml(item.note) : ''}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm sm:text-base font-bold tabular-nums ${isPaona ? 'text-emerald-600' : 'text-rose-600'}">
+                ${formatTaka(item.amount)}
+              </span>
+              <button type="button" class="dp-settle-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${item.settled ? 'bg-slate-200 text-slate-700 border-slate-300' : 'bg-teal-50 hover:bg-teal-100 text-teal-700 border-teal-200'}">
+                ${item.settled ? 'পুনরায় বাকি' : 'পরিশোধিত'}
+              </button>
+              <button type="button" class="dp-edit-btn p-1.5 rounded-lg text-slate-500 hover:text-teal-700 hover:bg-teal-50 transition" title="এডিট/কাস্টমাইজ">✏️</button>
+              <button type="button" class="dp-del-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="মুছুন">🗑️</button>
+            </div>
+          `;
+          row.querySelector('.dp-settle-btn').addEventListener('click', () => toggleDpSettled(item.id));
+          row.querySelector('.dp-edit-btn').addEventListener('click', () => startEditDp(item));
+          row.querySelector('.dp-del-btn').addEventListener('click', () => deleteDpItem(item.id));
+          dpListEl.appendChild(row);
+        });
+      }
+
+      dpFilterType.addEventListener('change', renderDenaPaonaView);
+      dpFilterStatus.addEventListener('change', renderDenaPaonaView);
+      dpSearch.addEventListener('input', renderDenaPaonaView);
+
+      filterType.addEventListener('change', renderAll);
+      filterCategory.addEventListener('change', renderAll);
+      searchEntries.addEventListener('input', renderAll);
+
+      // --- Category Customization Modal ---
+      function openCategoriesModal(initialType) {
+        currentModalCatType = initialType || currentFormType;
+        renderModalCategories();
+        categoriesModal.classList.remove('hidden');
+      }
+
+      document.getElementById('open-categories-btn').addEventListener('click', () => openCategoriesModal());
+      document.getElementById('dash-customize-cat-btn').addEventListener('click', () => openCategoriesModal('expense'));
+      document.getElementById('quick-customize-cat-btn').addEventListener('click', () => openCategoriesModal(currentFormType));
+      document.getElementById('cat-view-manage-inc').addEventListener('click', () => openCategoriesModal('income'));
+      document.getElementById('cat-view-manage-exp').addEventListener('click', () => openCategoriesModal('expense'));
+      document.getElementById('close-categories-modal').addEventListener('click', () => categoriesModal.classList.add('hidden'));
+
+      catTabExpense.addEventListener('click', () => {
+        currentModalCatType = 'expense';
+        renderModalCategories();
+      });
+      document.getElementById('savings-customize-cat-btn').addEventListener('click', () => openCategoriesModal('savings'));
+      document.getElementById('savings-add-cat-inline-btn').addEventListener('click', () => openCategoriesModal('savings'));
+      document.getElementById('dash-customize-acc-btn').addEventListener('click', () => openCategoriesModal('accounts'));
+      document.getElementById('entry-customize-acc-btn').addEventListener('click', () => openCategoriesModal('accounts'));
+
+      catTabIncome.addEventListener('click', () => {
+        currentModalCatType = 'income';
+        renderModalCategories();
+      });
+      catTabSavings.addEventListener('click', () => {
+        currentModalCatType = 'savings';
+        renderModalCategories();
+      });
+      catTabAccounts.addEventListener('click', () => {
+        currentModalCatType = 'accounts';
+        renderModalCategories();
+      });
+
+      function renderModalCategories() {
+        catTabExpense.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600';
+        catTabIncome.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600';
+        catTabSavings.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600';
+        catTabAccounts.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600';
+        if (currentModalCatType === 'expense') {
+          catTabExpense.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-rose-600 shadow-xs';
+        } else if (currentModalCatType === 'income') {
+          catTabIncome.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-emerald-600 shadow-xs';
+        } else if (currentModalCatType === 'savings') {
+          catTabSavings.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-[#114b4f] shadow-xs';
+        } else {
+          catTabAccounts.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-amber-700 shadow-xs';
+        }
+
+        const list = state.categories[currentModalCatType] || [];
+        modalCategoryList.innerHTML = '';
+
+        list.forEach(cat => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200';
+          row.innerHTML = `
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <input type="text" maxlength="4" value="${escapeHtml(cat.emoji)}" class="cat-emoji-edit w-10 text-center py-1 rounded-lg border border-transparent hover:border-slate-300 focus:border-teal-600 bg-transparent text-base outline-none" />
+              <input type="text" maxlength="35" value="${escapeHtml(cat.name)}" class="cat-name-edit flex-1 px-2 py-1 rounded-lg border border-transparent hover:border-slate-300 focus:border-teal-600 bg-transparent text-sm font-medium text-slate-800 outline-none" />
+            </div>
+            <button type="button" class="cat-del-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-100 transition">মুছুন</button>
+          `;
+
+          const emojiInput = row.querySelector('.cat-emoji-edit');
+          const nameInput = row.querySelector('.cat-name-edit');
+          const delBtn = row.querySelector('.cat-del-btn');
+
+          const saveEdit = () => {
+            const newName = nameInput.value.trim();
+            if (newName) {
+              cat.name = newName;
+              cat.emoji = emojiInput.value.trim() || '📌';
+              saveState();
+              populateCategorySelects();
+              renderAll();
+              showToast('খাত আপডেট হয়েছে');
+            }
+          };
+
+          emojiInput.addEventListener('change', saveEdit);
+          nameInput.addEventListener('change', saveEdit);
+
+          delBtn.addEventListener('click', () => {
+            if (list.length <= 1) {
+              showToast('অন্তত একটি খাত থাকতে হবে', '⚠️');
+              return;
+            }
+            state.categories[currentModalCatType] = list.filter(c => c.id !== cat.id);
+            saveState();
+            populateCategorySelects();
+            renderModalCategories();
+            renderAll();
+            showToast('খাত মুছে ফেলা হয়েছে', '🗑️');
+          });
+
+          modalCategoryList.appendChild(row);
+        });
+      }
+
+      addCategoryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = newCatName.value.trim();
+        const emoji = newCatEmoji.value.trim() || '📌';
+        if (!name) return;
+
+        const prefix = currentModalCatType === 'income' ? 'inc_' : currentModalCatType === 'savings' ? 'sav_' : currentModalCatType === 'accounts' ? 'acc_' : 'exp_';
+        const newCat = {
+          id: prefix + Date.now(),
+          name,
+          emoji
+        };
+        state.categories[currentModalCatType].push(newCat);
+        saveState();
+        newCatName.value = '';
+        populateCategorySelects();
+        renderModalCategories();
+        showToast('নতুন খাত যোগ হয়েছে');
+      });
+
+      // --- Backup, Restore & Sample Data ---
+      document.getElementById('open-backup-btn').addEventListener('click', () => {
+        clearConfirmBox.classList.add('hidden');
+        backupModal.classList.remove('hidden');
+      });
+      document.getElementById('close-backup-modal').addEventListener('click', () => backupModal.classList.add('hidden'));
+
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        if (state.entries.length === 0) {
+          showToast('ডাউনলোড করার মতো কোনো হিসাব নেই', '⚠️');
+          return;
+        }
+        const rows = [['তারিখ', 'ধরন', 'খাত', 'পরিমাণ (টাকা)', 'বিবরণ']];
+        state.entries.forEach(e => {
+          const cat = findCategory(e.type, e.categoryId);
+          rows.push([e.date, e.type === 'income' ? 'আয়' : 'ব্যয়', cat.name, e.amount, (e.note || '').replace(/"/g, '""')]);
+        });
+        const csv = '\uFEFF' + rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+        downloadBlob(csv, `shongsharkhata_${selectedMonth}.csv`, 'text/csv;charset=utf-8;');
+        showToast('CSV ফাইল ডাউনলোড হয়েছে');
+      });
+
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const json = JSON.stringify(state, null, 2);
+        downloadBlob(json, `shongsharkhata_backup_${getTodayISO()}.json`, 'application/json');
+        showToast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে');
+      });
+
+      function handleRestoreFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed && parsed.categories && Array.isArray(parsed.entries)) {
+              state = parsed;
+              saveState();
+              populateCategorySelects();
+              renderAll();
+              backupModal.classList.add('hidden');
+              showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে');
+            } else {
+              showToast('সঠিক ব্যাকআপ ফাইল নয়', '⚠️');
+            }
+          } catch (err) {
+            showToast('ফাইল পড়া যায়নি', '⚠️');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        handleRestoreFile(e.target.files && e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('quick-restore-input').addEventListener('change', (e) => {
+        handleRestoreFile(e.target.files && e.target.files[0]);
+        e.target.value = '';
+      });
+
+      function loadSampleData() {
+        const ym = selectedMonth;
+        const accCash = state.categories.accounts[0]?.id || 'acc_cash';
+        const accBank = state.categories.accounts[1]?.id || accCash;
+        const accBkash = state.categories.accounts[2]?.id || accCash;
+        state.entries = [
+          { id: 's1', type: 'income', amount: 45000, categoryId: state.categories.income[0]?.id || 'inc_salary', accountId: accBank, date: `${ym}-01`, note: 'মাসিক বেতন' },
+          { id: 's2', type: 'income', amount: 8000, categoryId: state.categories.income[2]?.id || 'inc_rent', accountId: accBkash, date: `${ym}-05`, note: 'অতিরিক্ত আয়' },
+          { id: 's3', type: 'expense', amount: 14000, categoryId: state.categories.expense[1]?.id || 'exp_rent', accountId: accBank, date: `${ym}-02`, note: 'বাসা ভাড়া' },
+          { id: 's4', type: 'expense', amount: 6500, categoryId: state.categories.expense[0]?.id || 'exp_bazar', accountId: accCash, date: `${ym}-04`, note: 'মাসের বাজার' },
+          { id: 's5', type: 'expense', amount: 2400, categoryId: state.categories.expense[2]?.id || 'exp_bills', accountId: accBkash, date: `${ym}-07`, note: 'বিদ্যুৎ ও গ্যাস বিল' },
+          { id: 's6', type: 'expense', amount: 1850, categoryId: state.categories.expense[3]?.id || 'exp_transport', accountId: accCash, date: `${ym}-10`, note: 'যাতায়াত খরচ' }
+        ];
+        state.accountTransfers = [
+          { id: 'tr1', mode: 'transfer', fromAccountId: accBank, toAccountId: accCash, amount: 12000, date: `${ym}-02`, note: 'ব্যাংক থেকে ক্যাশ তোলা' }
+        ];
+        state.savings = [
+          { id: 'sv1', action: 'deposit', amount: 5000, categoryId: state.categories.savings[0]?.id || 'sav_dps', date: `${ym}-03`, note: 'মাসিক ডিপিএস কিস্তি' },
+          { id: 'sv2', action: 'deposit', amount: 3000, categoryId: state.categories.savings[1]?.id || 'sav_emergency', date: `${ym}-08`, note: 'জরুরি ফান্ডে জমা' }
+        ];
+        state.denaPaona = [
+          { id: 'dp1', type: 'paona', person: 'করিম সাহেব', amount: 3500, date: `${ym}-04`, note: 'ধার নিয়েছিল', settled: false },
+          { id: 'dp2', type: 'dena', person: 'বিসমিল্লাহ মুদি দোকান', amount: 1200, date: `${ym}-09`, note: 'মাসিক বাকি', settled: false }
+        ];
+        saveState();
+        renderAll();
+        backupModal.classList.add('hidden');
+        showToast('নমুনা হিসাব লোড হয়েছে');
+      }
+
+      document.getElementById('load-sample-btn').addEventListener('click', loadSampleData);
+      document.getElementById('header-sample-btn').addEventListener('click', loadSampleData);
+      document.getElementById('clear-all-btn').addEventListener('click', () => clearConfirmBox.classList.remove('hidden'));
+      document.getElementById('confirm-clear-no').addEventListener('click', () => clearConfirmBox.classList.add('hidden'));
+      document.getElementById('confirm-clear-yes').addEventListener('click', () => {
+        state.entries = [];
+        state.savings = [];
+        state.accountTransfers = [];
+        state.denaPaona = [];
+        saveState();
+        clearConfirmBox.classList.add('hidden');
+        backupModal.classList.add('hidden');
+        renderAll();
+        showToast('সব হিসাব মুছে ফেলা হয়েছে', '🗑️');
+      });
+
+      // --- Install / Add to Tablet Home Screen & PWA Lifecycle ---
+      const headerQuickInstallBtn = document.getElementById('header-quick-install-btn');
+      const isStandaloneApp = () => (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true
+      );
+
+      async function triggerPwaInstall() {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          const choiceResult = await deferredInstallPrompt.userChoice;
+          if (choiceResult && choiceResult.outcome === 'accepted') {
+            showToast('সংসারখাতা ইনস্টল হচ্ছে...', '📲');
+          }
+        } catch (err) {}
+        deferredInstallPrompt = null;
+        nativeInstallBtn.classList.add('hidden');
+        if (headerQuickInstallBtn) headerQuickInstallBtn.classList.add('hidden');
+      }
+
+      if (isStandaloneApp()) {
+        const openInstallBtnEl = document.getElementById('open-install-btn');
+        if (openInstallBtnEl) openInstallBtnEl.classList.add('hidden');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        nativeInstallBtn.classList.remove('hidden');
+        if (headerQuickInstallBtn && !isStandaloneApp()) {
+          headerQuickInstallBtn.classList.remove('hidden');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        nativeInstallBtn.classList.add('hidden');
+        if (headerQuickInstallBtn) headerQuickInstallBtn.classList.add('hidden');
+        const openInstallBtnEl = document.getElementById('open-install-btn');
+        if (openInstallBtnEl) openInstallBtnEl.classList.add('hidden');
+        showToast('সংসারখাতা অ্যাপ সফলভাবে ইনস্টল হয়েছে!', '✅');
+      });
+
+      nativeInstallBtn.addEventListener('click', triggerPwaInstall);
+      if (headerQuickInstallBtn) {
+        headerQuickInstallBtn.addEventListener('click', triggerPwaInstall);
+      }
+
+      window.addEventListener('offline', () => {
+        showToast('আপনি অফলাইনে আছেন — সব হিসাব ফোনে/ট্যাবে নিরাপদে সেভ থাকবে', '📴');
+      });
+      window.addEventListener('online', () => {
+        showToast('ইন্টারনেট সংযোগ ফিরে এসেছে', '🌐');
+      });
+
+      document.getElementById('open-install-btn').addEventListener('click', () => installModal.classList.remove('hidden'));
+      document.getElementById('close-install-modal').addEventListener('click', () => installModal.classList.add('hidden'));
+
+      [categoriesModal, backupModal, installModal].forEach(modal => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.add('hidden');
+        });
+      });
+
+      function downloadBlob(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // --- Initialize App ---
+      monthPicker.value = selectedMonth;
+      entryDate.value = getTodayISO();
+      savingsDate.value = getTodayISO();
+      dpDate.value = getTodayISO();
+      setDpType('paona');
+      populateCategorySelects();
+      setFormType('expense');
+      setSavingsAction('deposit');
+      switchNavTab('dashboard');
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
